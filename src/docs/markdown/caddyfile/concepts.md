@@ -664,7 +664,10 @@ You can use any placeholders in the Caddyfile, but for convenience you can also 
 | `{upstream_hostport}` | `{http.reverse_proxy.upstream.hostport}` |
 | `{uri}`               | `{http.request.uri}`                     |
 | `{%uri}`              | `{http.request.uri_escaped}`             |
+| `{uuid}`              | `{http.request.uuid}`                    |
 | `{vars.*}`            | `{http.vars.*}`                          |
+
+`{uuid}` and `{http.request.uuid}` refer to the same per-request ID. Caddy generates it lazily on first use and caches it for that request. The ID is a UUIDv4; its version is not configurable. To add it as an access log field, use [`log_append`](/docs/caddyfile/directives/log_append), for example: `log_append request_id {uuid}`.
 
 Not all config fields support placeholders, but most do where you would expect it. Support for placeholders needs to have been explicitly added to those fields. Plugin authors can [read this article](/docs/extending-caddy/placeholders) to learn how to add support for placeholders in their own modules.
 
