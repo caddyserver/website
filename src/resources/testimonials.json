@@ -416,5 +416,12 @@
 		"picture": "https://pbs.twimg.com/profile_images/1743317837135884288/LGlh3GTp_400x400.jpg",
 		"quote": "Website is live! 🤯 I didn't expect it to be SO fast to up website with @caddyserver. Doing the same with apache/nginx before feels like a nightmare...",
 		"link": "https://twitter.com/maxoidIO/status/1768652388297252881"
+	},
+	{
+		"name": "Mike Cameron",
+		"role": "Founder",
+		"org": "Kadapt",
+		"org_link": "https://kadapt.com",
+		"quote": "Caddy fronts the Kadapt API in production. Automatic HTTPS meant TLS stopped being a task I think about. One person runs this company, and Caddy is one of the reasons that's possible."
 	}
 ]
