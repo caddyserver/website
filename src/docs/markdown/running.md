@@ -313,6 +313,8 @@ What this does:
 - Bind mounts the `site` directory to serve your site's static files from `/srv`.
 - Named volumes for `/data` and `/config` to [persist important information](/docs/conventions#file-locations).
 
+Note that Docker Compose prefixes named volumes with the project name, which defaults to the name of the directory containing `compose.yml`. For example, if that directory is named `myproject`, the volumes above are created as `myproject_caddy_data` and `myproject_caddy_config`. Keep this in mind when inspecting or backing up the volumes with `docker volume ls`, or when moving the project to a differently named directory, which would create new, empty volumes.  
+
 Then, create a file named `Caddyfile` as the only file in the `conf` directory, and write your [Caddyfile](/docs/caddyfile/concepts) config.
 
 If you have static files to serve, you may place them in a `site/` directory beside the configs, then set the [`root`](/docs/caddyfile/directives/root) using `root /srv`. If you don't, then you may remove the `/srv` volume mount.
