@@ -89,7 +89,7 @@ Explore behaviors
 
 With the steps known to reproduce the problem, you are well-situated to diagnose a cause. This involves tinkering and, if you're savvy, reading the code.
 
-If you cannot explain why the problem is occuring, vary the behavior. Make a small change and try again. For example, if your relevant config involves a regular expression, change/simplify the expression&mdash;or remove it entirely&mdash;and see if you do _something_ to get the behavior you are looking for. Even if it's not what you want, at least you know it's a problem with the regular expression or the config.
+If you cannot explain why the problem is occurring, vary the behavior. Make a small change and try again. For example, if your relevant config involves a regular expression, change/simplify the expression&mdash;or remove it entirely&mdash;and see if you do _something_ to get the behavior you are looking for. Even if it's not what you want, at least you know it's a problem with the regular expression or the config.
 
 As you explore, notice patterns of what works and what doesn't. This should lead you down the path to a solution.
 
