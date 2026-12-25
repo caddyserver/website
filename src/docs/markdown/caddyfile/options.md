@@ -658,7 +658,7 @@ In order to work properly, the ECH config(s) must be published in a way that cli
 **Privacy notices:**
 
 - It is generally advisable to **maximize the size of your [_anonymity set_](https://www.ietf.org/archive/id/draft-ietf-tls-esni-23.html#name-introduction)**. As such, we typically recommend that most users configure _only one_ public domain name to protect all your sites.
-- **Your server should be authoritative for the public domain name(s) you specify** (i.e. they should point to your server) because Caddy will obtain a certificate for them. These certificates are vital to help spec-conforming clients connect reliably and safely with ECH in some cases. They are only used to faciliate a proper ECH handshake, not used for application data (your sites -- unless you define a site that is the same as your public domain name).
+- **Your server should be authoritative for the public domain name(s) you specify** (i.e. they should point to your server) because Caddy will obtain a certificate for them. These certificates are vital to help spec-conforming clients connect reliably and safely with ECH in some cases. They are only used to facilitate a proper ECH handshake, not used for application data (your sites -- unless you define a site that is the same as your public domain name).
 - Every circumstance may be different. We recommend consulting experts to **review your threat model** if the stakes are high, as ECH is not a one-size-fits-all solution.
 
 Example using credentials from an environment variable for publication to nameservers parked at Cloudflare:
@@ -1145,7 +1145,7 @@ Specifically in the case of AWS ALB, you will certainly want to enable this opti
 
 ##### `trusted_proxies_unix`
 
-The `trusted_proxies_unix` option allows trusting all connections that come from Unix sockets, which is useful when Caddy is behind a reverse proxy (possily another Caddy instance) that connects to it via a Unix socket (i.e. [`bind` directive](/docs/caddyfile/directives/bind) is a set to a unix socket). This is disabled by default.
+The `trusted_proxies_unix` option allows trusting all connections that come from Unix sockets, which is useful when Caddy is behind a reverse proxy (possibly another Caddy instance) that connects to it via a Unix socket (i.e. [`bind` directive](/docs/caddyfile/directives/bind) is a set to a unix socket). This is disabled by default.
 
 ```caddy
 {
