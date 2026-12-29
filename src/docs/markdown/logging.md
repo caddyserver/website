@@ -88,6 +88,8 @@ Now compare an equivalent structured log message from Caddy, encoded as JSON and
 }
 ```
 
+The numbers in the `tls` object are explained [below](#tls-values).
+
 An access log entry whose message is `NOP` and whose `status` is `0` means that the request reached the end of the handler chain without a handler writing a response. Go then sends an implicit `200` response to the client. A common cause is a `Host` header that does not match the configured [site address](/docs/caddyfile/concepts#addresses); use a hostless address such as `:80` when the server should accept any host.
 
 You can see how the structured log is much more useful and contains much more information. The abundance of information in this log message is not only useful, but it comes at virtually no performance overhead: Caddy's logs are zero-allocation. Structured logs have no restrictions on data types or context: they can be used in any code path and include any kind of information.
@@ -167,3 +169,55 @@ For example, if you run legacy software that requires CLF separated into differe
 Caddy's logging facilities can be used to implement metrics and tracing as well: metrics basically count messages with certain characteristics, and tracing links multiple messages together based on commonalities between them.
 
 There are countless possibilities for what you can do by consuming Caddy's logs!
+
+## TLS values
+
+In access logs, the `tls` object has numbers for the TLS version, cipher suite and curve (key exchange) that a connection used. These are the standard numbers from the [TLS specifications <img src="/old/resources/images/external-link.svg" class="external-link">](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml), as decimals.
+
+`version`:
+
+| Number | Name     |
+|--------|----------|
+| `771`  | `tls1.2` |
+| `772`  | `tls1.3` |
+
+`cipher_suite`:
+
+| Number  | Name |
+|---------|------|
+| `4865`  | `TLS_AES_128_GCM_SHA256` |
+| `4866`  | `TLS_AES_256_GCM_SHA384` |
+| `4867`  | `TLS_CHACHA20_POLY1305_SHA256` |
+| `49161` | `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA` |
+| `49162` | `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA` |
+| `49171` | `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA` |
+| `49172` | `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA` |
+| `49195` | `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` |
+| `49196` | `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384` |
+| `49199` | `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256` |
+| `49200` | `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384` |
+| `52392` | `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256` |
+| `52393` | `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256` |
+
+`curve`, with the name used by the [`curves`](/docs/caddyfile/directives/tls#curves) option:
+
+| Number | Name | `curves` option |
+|--------|------|-----------------|
+| `23`   | `CurveP256` | `secp256r1` |
+| `24`   | `CurveP384` | `secp384r1` |
+| `25`   | `CurveP521` | `secp521r1` |
+| `29`   | `X25519` | `x25519` |
+| `4587` | `SecP256r1MLKEM768` | `secp256r1mlkem768` |
+| `4588` | `X25519MLKEM768` | `x25519mlkem768` |
+| `4589` | `SecP384r1MLKEM1024` | `secp384r1mlkem1024` |
+
+The names are available as [placeholders](/docs/caddyfile/concepts#placeholders). To have them in your access logs too, add them with [`log_append`](/docs/caddyfile/directives/log_append):
+
+```caddy
+example.com {
+	log
+	log_append tls_version {http.request.tls.version}
+	log_append tls_cipher {http.request.tls.cipher_suite}
+	log_append tls_curve {http.request.tls.curve}
+}
+```
