@@ -188,6 +188,8 @@ output file <filename> {
 
 - **roll_disabled** <span id="roll_disabled"/> disables log rolling. This can lead to disk space depletion, so only use this if your log files are maintained some other way.
 
+  If another tool moves the log file, Caddy switches to a new file at the original path when the config is reloaded. See the [`logrotate` example](#logrotate) below.
+
 - **roll_size** <span id="roll_size"/> is the size at which to roll the log file. The current implementation supports megabyte resolution; fractional values are rounded up to the next whole megabyte. For example, `1.1MiB` is rounded up to `2MiB`.
 
   This is always enabled. If a write to the logs causes the file to exceed the specified size, the log will be immediately rotated. The backup filename will include `size` as the reason.
@@ -717,5 +719,31 @@ example.com {
 			thereafter 10
 		}
 	}
+}
+```
+
+<span id="logrotate" /> To let `logrotate` roll the log file instead of Caddy, turn off log rolling:
+
+```caddy
+example.com {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_disabled
+		}
+	}
+}
+```
+
+Then have `logrotate` reload Caddy after it moved the file. This works if you run Caddy using our [`caddy.service`](/docs/running#linux-service). Otherwise, use [`caddy reload --force`](/docs/command-line#caddy-reload), because reloading does nothing if the config hasn't changed. Caddy still writes to the moved file until the reload is finished, so use `delaycompress`:
+
+```
+/var/log/caddy/access.log {
+	daily
+	rotate 7
+	compress
+	delaycompress
+	postrotate
+		systemctl reload caddy
+	endscript
 }
 ```
