@@ -137,7 +137,9 @@ Keep in mind that Let's Encrypt may send you emails about your certificate neari
 
 - **client_auth** <span id="client_auth"/> enables and configures TLS client authentication:
 
-  TLS client authentication is selected from SNI during the handshake, before HTTP site routing. A specific site without a `tls` directive keeps the matching wildcard policy's client authentication. Use `mode off` to disable that inherited requirement. Sites with their own TLS connection settings use their own policy instead:
+  TLS client authentication is selected from SNI during the handshake, before HTTP site routing. A more specific site keeps the client authentication of a matching wildcard site. Use `mode off` to disable that inherited requirement, as shown below.
+
+  A site uses its own policy instead if it has its own certificate files, `force_automate`, or connection settings (`protocols`, `ciphers`, `curves`, `alpn` or `insecure_secrets_log`). If such a site should still require client certificates, repeat `client_auth` there.
 
   ```caddy
   *.example.com {
