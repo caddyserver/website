@@ -708,6 +708,8 @@ The [`import`](/docs/caddyfile/directives/import) directive can also be used to 
 import sites/*
 ```
 
+The same snippet can be defined more than once if the copies are identical. So several of these files can import the same file with shared snippets, and each of them also works on its own. If the copies are different, it's an error.
+
 You can pass arguments to an imported configuration (snippets or files) and use them like so:
 
 ```caddy
