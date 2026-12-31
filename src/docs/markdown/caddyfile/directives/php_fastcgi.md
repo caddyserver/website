@@ -186,6 +186,16 @@ app2.example.com {
 }
 ```
 
+To limit how many requests PHP-FPM gets at the same time, for example to match its `pm.max_children`, use [`unhealthy_request_count`](reverse_proxy#unhealthy_request_count). With [`lb_try_duration`](reverse_proxy#lb_try_duration), the other requests wait for up to that long, instead of failing right away. They check again every [`lb_try_interval`](reverse_proxy#lb_try_interval). The limit is approximate, so allow for one or two more requests:
+
+```caddy-d
+php_fastcgi localhost:9000 {
+	unhealthy_request_count 20
+	lb_try_duration 30s
+	lb_try_interval 25ms
+}
+```
+
 For a PHP site which does not use `index.php` as an entrypoint, you may fallback to emitting a `404` error instead. The error may be caught and handled with the [`handle_errors` directive](handle_errors):
 
 ```caddy
