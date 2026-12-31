@@ -480,7 +480,7 @@ get_certificate tailscale  # often unnecessary!
 
 #### http
 
-Get certificates by making an HTTP(S) request. The response must have a `200` status code and the body must contain a PEM chain including the full certificate (with intermediates) as well as the private key.
+Get certificates by making an HTTP(S) request. The response must have a `200` status code and the body must contain a PEM chain including the full certificate (with intermediates) as well as the private key. Caddy waits up to 1 minute for the response.
 
 ```caddy-d
 get_certificate http <url>
