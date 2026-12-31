@@ -43,7 +43,9 @@ $.get("/api/packages").done(function (json) {
 			$pkgName = $('<span class="package-name"/>').text(path);
 
 			$('.package-link', $pkg).append($pkgName);
-			$('.package-link', $pkg).prop('href', pkg.repo);
+			if (/^https?:/i.test(pkg.repo)) {
+				$('.package-link', $pkg).prop('href', pkg.repo);
+			}
 			$('.package-downloads', $pkg).text(pkg.downloads);
 			if (preselectedPackage.includes(pkg.path)) {
 				$($pkg).addClass("selected");

@@ -244,3 +244,17 @@ function stripScheme(url) {
 	return url.substring(url.indexOf("://")+3);
 }
 
+// moduleSource returns where a module comes from, for telling apart modules
+// with the same ID. Not every module has a repo.
+function moduleSource(info) {
+	return info.repo ? stripScheme(info.repo) : (info.package || "");
+}
+
+// escapeHTML makes a value safe to insert into HTML, both as text and in quoted
+// attributes. Everything we get from the API has to be escaped, because anyone
+// can register a module, and choose its name, docs, field names, etc.
+function escapeHTML(value) {
+	const chars = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"};
+	return String(value ?? "").replace(/[&<>"']/g, c => chars[c]);
+}
+

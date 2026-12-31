@@ -24,7 +24,7 @@ if (window.location.pathname == jsonDocsPathPrefix.slice(0, -1)
 					}
 					var bcPath = pathComponents.slice(0, i+1).join('/');
 					var bcSiblingPath = pathComponents.slice(0, i).join('/');
-					$bc.innerHTML += ` &rsaquo; <a href="${jsonDocsPathPrefix.slice(0, -1)}/${bcPath}/" class="breadcrumb has-popup" data-sibling-path="${bcSiblingPath}">${pathComponents[i]}</a></span>`;
+					$bc.innerHTML += ` &rsaquo; <a href="${jsonDocsPathPrefix.slice(0, -1)}/${escapeHTML(bcPath)}/" class="breadcrumb has-popup" data-sibling-path="${escapeHTML(bcSiblingPath)}">${escapeHTML(pathComponents[i])}</a></span>`;
 				}
 			
 				// re-trigger the URL fragment if any, to scroll to the archor

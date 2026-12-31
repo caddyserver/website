@@ -1,4 +1,5 @@
-// TODO: sanitize all HTML renderings, especially markdown: https://github.com/cure53/DOMPurify
+// Most of what's rendered here comes from modules that anyone can register,
+// so use escapeHTML() for every value, and markdown() for docs.
 
 var pageDocs = {};
 var pageData = {};
@@ -60,11 +61,11 @@ ready(function() {
 				for (var i = 0; i < moduleData.namespaces[modNamespace].length; i++) {
 					var modInfo = moduleData.namespaces[modNamespace][i];
 					var href = canTraverse(moduleData) ? pathJoin(window.location.pathname, elemPath+"/"+modInfo.name) : moduleDocsPath(modNamespace, modInfo.name);
-					var content = `<a href="${href}" class="module-link"> ${modInfo.name}`;
+					var content = `<a href="${escapeHTML(href)}" class="module-link"> ${escapeHTML(modInfo.name)}`;
 					if (!isStandard(modInfo.package)) {
 						content += nonStandardFlag;
 					}
-					content += `<span class="module-link-description">${truncate(modInfo.docs, 115)}</span></a>`;
+					content += `<span class="module-link-description">${escapeHTML(truncate(modInfo.docs, 115))}</span></a>`;
 					$list.innerHTML += content;
 				}
 			}
@@ -113,11 +114,11 @@ ready(function() {
 					sibPath += "/";
 				}
 				sibPath += sib.name;
-				var aTag = `<a href="${jsonDocsPathPrefix+sibPath}"`;
+				var aTag = `<a href="${escapeHTML(jsonDocsPathPrefix+sibPath)}"`;
 				if (!sib.isStandard) {
 					aTag += ' class="nonstandard" title="Non-standard module"';
 				}
-				aTag += `>${sib.name}</a>`;
+				aTag += `>${escapeHTML(sib.name)}</a>`;
 				$siblings.innerHTML += aTag;
 			}
 			$_('#hovercard-breadcrumb-siblings').replaceChildren($siblings);
@@ -132,7 +133,7 @@ ready(function() {
 			}
 			$_('#hovercard-docs').innerHTML = markdown(elemDocs);
 			$_('#hovercard-docs').style.display = 'block';
-			$_('#hovercard-inline-link').innerHTML = `<a href="#${elemPath.substr(1)}">View docs below &#8595;</a>`;
+			$_('#hovercard-inline-link').innerHTML = `<a href="#${escapeHTML(elemPath.substr(1))}">View docs below &#8595;</a>`;
 			$_('#hovercard-inline-link').style.display = 'block';
 		}
 
@@ -162,7 +163,9 @@ function beginRenderingInto($tpl, moduleID, module) {
 	if (module.repo) {
 		if (!isStandard(module.structure.type_name)) {
 			let { pkg, _ } = splitTypeName(module.structure.type_name);
-			$_('.nonstandard-project-link', $tpl).href = module.repo;
+			if (/^https?:/i.test(module.repo)) {
+				$_('.nonstandard-project-link', $tpl).href = module.repo;
+			}
 			$_('.nonstandard-project-link', $tpl).innerText = module.repo;
 			$_('.nonstandard-package-path', $tpl).innerText = pkg;
 			$_('.nonstandard-notice', $tpl).style.display = 'block';
@@ -173,7 +176,7 @@ function beginRenderingInto($tpl, moduleID, module) {
 		if (moduleRepoSelector) {
 			moduleRepoSelector.innerHTML = `
 				<span class="module-repo-selector-arrow">&#9656;</span>
-				<span>${stripScheme(module.repo)}</span>`;
+				<span>${escapeHTML(stripScheme(module.repo))}</span>`;
 		}
 	}
 
@@ -240,9 +243,9 @@ function renderData($tpl, module, data, nesting, path, $group) {
 				indent(nesting, $fieldGroup);
 				var keyATag = '<a ';
 				if (canTraverse(module)) {
-					keyATag += `href="${pathJoin(window.location.pathname, fieldPath)}" `;
+					keyATag += `href="${escapeHTML(pathJoin(window.location.pathname, fieldPath))}" `;
 				}
-				keyATag += `data-path="${fieldPath}" class="${linkClass}">${field.key}</a>`;
+				keyATag += `data-path="${escapeHTML(fieldPath)}" class="${linkClass}">${escapeHTML(field.key)}</a>`;
 				$fieldGroup.innerHTML += `<span class="qu">"</span><span class="key">${keyATag}</span><span class="qu">"</span>: `;
 				renderData($tpl, module, field.value, nesting, fieldPath, $fieldGroup);
 				if (i < data.struct_fields.length-1) {
@@ -276,9 +279,9 @@ function renderData($tpl, module, data, nesting, path, $group) {
 		if (data.elems.type == "module_map") {
 			var aTag = '<a';
 			if (canTraverse(module)) {
-				aTag += ` href="${pathJoin(window.location.pathname, path)}"`;
+				aTag += ` href="${escapeHTML(pathJoin(window.location.pathname, path))}"`;
 			}
-			aTag += ` class="module has-popup" data-namespace="${(data.elems.module_namespace || '')}" data-path="${path}">&bull;&bull;&bull;</a>`;
+			aTag += ` class="module has-popup" data-namespace="${escapeHTML(data.elems.module_namespace)}" data-path="${escapeHTML(path)}">&bull;&bull;&bull;</a>`;
 			$group.innerHTML += `{${aTag}}`;
 		} else {
 			renderData($tpl, module, data.elems, nesting, path, $group);
@@ -304,9 +307,9 @@ function renderData($tpl, module, data, nesting, path, $group) {
 	case "module_map":
 		var aTag = '<a';
 		if (canTraverse(module)) {
-			aTag += ` href="${pathJoin(window.location.pathname, path)}"`;
+			aTag += ` href="${escapeHTML(pathJoin(window.location.pathname, path))}"`;
 		}
-		aTag += ` class="module has-popup" data-namespace="${(data.module_namespace || '')}" data-path="${path}">&bull;&bull;&bull;</a>`;
+		aTag += ` class="module has-popup" data-namespace="${escapeHTML(data.module_namespace)}" data-path="${escapeHTML(path)}">&bull;&bull;&bull;</a>`;
 		$group.innerHTML += `{${aTag}}`;
 		break;
 	}
@@ -318,7 +321,7 @@ function renderModuleInlineKey($tpl, module, data, nesting, $group) {
 	}
 	var moduleName = pathComponents[pathComponents.length-1];
 	indent(nesting, $group);
-	$group.innerHTML += `<span class="qu">"</span><span class="key module-inline-key has-popup">${data.module_inline_key}</span><span class="qu">"</span>: <span class="qu">"</span><span class="str"><b>${moduleName}</b></span><span class="qu">"</span>`;
+	$group.innerHTML += `<span class="qu">"</span><span class="key module-inline-key has-popup">${escapeHTML(data.module_inline_key)}</span><span class="qu">"</span>: <span class="qu">"</span><span class="str"><b>${escapeHTML(moduleName)}</b></span><span class="qu">"</span>`;
 	if (data.struct_fields && data.struct_fields.length > 0) {
 		$group.innerHTML != ',';
 	}
@@ -327,12 +330,14 @@ function renderModuleInlineKey($tpl, module, data, nesting, $group) {
 	appendToFieldDocs($tpl, module, data.module_inline_key, $_('#hovercard-inline-key').innerHTML);
 }
 
+// appendToFieldDocs adds the docs of a field. fieldDoc is HTML, so it must be safe.
 function appendToFieldDocs($tpl, module, cleanFieldPath, fieldDoc) {
-	var dt = cleanFieldPath;
+	var id = escapeHTML(cleanFieldPath);
+	var dt = id;
 	if (canTraverse(module)) {
-		dt = `<a href="${pathJoin(window.location.pathname, cleanFieldPath)}">${dt}</a>`;
+		dt = `<a href="${escapeHTML(pathJoin(window.location.pathname, cleanFieldPath))}">${dt}</a>`;
 	}
-	$_('.field-list-contents', $tpl).innerHTML += `<dt class="field-name" id="${cleanFieldPath}"><a href="#${cleanFieldPath}" class="inline-link">&#128279;</a>${dt}</dt> <dd>${fieldDoc}</dd>`;
+	$_('.field-list-contents', $tpl).innerHTML += `<dt class="field-name" id="${id}"><a href="#${id}" class="inline-link">&#128279;</a>${dt}</dt> <dd>${fieldDoc}</dd>`;
 }
 
 function indent(nesting, $group) {
@@ -361,7 +366,7 @@ function makeSubmoduleList(module, path, value) {
 		for (var j = 0; j < module.namespaces[value.module_namespace].length; j++) {
 			var submod = module.namespaces[value.module_namespace][j];
 			var href = canTraverse(module) ? pathJoin(window.location.pathname, path+"/"+submod.name) : moduleDocsPath(value.module_namespace, submod.name);
-			var submodLink = `<a href="${href}">${submod.name}</a>`;
+			var submodLink = `<a href="${escapeHTML(href)}">${escapeHTML(submod.name)}</a>`;
 			if (!isStandard(submod.package)) {
 				submodLink += ' '+nonStandardFlag;
 			}
@@ -369,7 +374,7 @@ function makeSubmoduleList(module, path, value) {
 		}
 	}
 	submodList += '</ul>';
-	return `<div><p>Fulfilled by modules in namespace: <b>${value.module_namespace}</b></p>${submodList}</div>`;
+	return `<div><p>Fulfilled by modules in namespace: <b>${escapeHTML(value.module_namespace)}</b></p>${submodList}</div>`;
 }
 
 // canTraverse returns true if the page data
@@ -419,9 +424,15 @@ function pathJoin(p1, p2) {
 	return p1+"/"+p2;	
 }
 
+// HTML in module docs is shown as text; usually, it's a placeholder like <path>
+const moduleMarkdown = new marked.Marked({
+	renderer: { html: token => escapeHTML(token.text) }
+});
+
+// markdown renders docs as HTML that is safe to insert.
 function markdown(input) {
 	if (!input) {
 		return "";
 	}
-	return marked.parse(input);
+	return DOMPurify.sanitize(moduleMarkdown.parse(input));
 }
