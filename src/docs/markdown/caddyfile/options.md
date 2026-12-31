@@ -962,7 +962,7 @@ proxy_protocol {
 }
 ```
 
-- **timeout** specifies the maximum duration to wait for the PROXY header. Defaults to `5s`.
+- **timeout** specifies the maximum duration to wait for the PROXY header. Defaults to `10s`.
 
 - **allow** is a list of CIDR ranges of trusted sources to receive PROXY headers. Unix sockets are trusted by default and not part of this option.
 
