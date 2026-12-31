@@ -66,6 +66,15 @@ Sets Caddy's configuration, overriding any previous configuration. It blocks unt
 
 This endpoint supports different config formats using config adapters. The request's Content-Type header indicates the config format used in the request body. Usually, this should be `application/json` which represents Caddy's native config format. For another config format, specify the appropriate Content-Type so that the value after the forward slash / is the name of the config adapter to use. For example, when submitting a Caddyfile, use a value like `text/caddyfile`; or for JSON 5, use a value such as `application/json5`; etc.
 
+To find out which formats your Caddy build supports, send a `HEAD` request. The `Accept` header of the response lists them, and nothing is loaded:
+
+<pre><code class="cmd"><span class="bash">curl -I "http://localhost:2019/load"</span>
+HTTP/1.1 200 OK
+Accept: application/json, text/caddyfile
+</code></pre>
+
+If you `POST` a config in a format that isn't supported, the response has status `415` and the same header.
+
 If the new config is the same as the current one, no reload will occur. To force a reload, set `Cache-Control: must-revalidate` in the request headers.
 
 If the config adapter emitted warnings, a successful response has a JSON body with a `warnings` array; otherwise, the response body is empty. If the config could not be adapted or loaded, the response has status `400` and a JSON body with an `error` message, along with any `warnings` from the adapter:
@@ -291,7 +300,7 @@ Adapts a configuration to Caddy JSON without loading or running it. If successfu
 
 The Content-Type header is used to specify the configuration format in the same way that [/load](#post-load) works. For example, to adapt a Caddyfile, set `Content-Type: text/caddyfile`.
 
-This endpoint will adapt any configuration format as long as the associated [config adapter](/docs/config-adapters) is plugged in to your Caddy build.
+This endpoint will adapt any configuration format as long as the associated [config adapter](/docs/config-adapters) is plugged in to your Caddy build. Otherwise, the response has status `415`, and its `Accept` header lists the supported formats.
 
 ### Examples
 
