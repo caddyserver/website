@@ -408,9 +408,15 @@ Passive health checks happen inline with actual proxied requests. To enable this
 
 - **unhealthy_latency** <span id="unhealthy_latency"/> is a [duration value](/docs/conventions#durations) that counts a request as failed if it takes this long to get a response.
 
-- **unhealthy_request_count** <span id="unhealthy_request_count"/> is the permissible number of simultaneous requests to a backend before marking it as down. In other words, if a particular backend is currently handling this many requests, then it's considered "overloaded" and other backends will be preferred instead.
+- **unhealthy_request_count** <span id="unhealthy_request_count"/> is the permissible number of simultaneous requests to a backend before marking it as down. In other words, if a particular backend is currently handling this many requests, then it's considered "overloaded" and other backends will be preferred instead. It's useful to:
 
-  This should be a reasonably large number; configuring this means that the proxy will have a limit of `unhealthy_request_count × upstreams_count` total simultaneous requests, and any requests after that point will result in an error due to no upstreams being available.
+  - keep a slow backend from piling up requests, while others are still free
+  - send requests to a second backend only when the first one is busy, with [`lb_policy first`](#lb_policy)
+  - protect a backend that can only handle a few requests at once, such as [PHP-FPM](php_fastcgi#examples), even if it's the only one
+
+  The proxy will have a limit of about `unhealthy_request_count × upstreams_count` total simultaneous requests. By default, any requests after that point will result in a `503` error due to no upstreams being available. With [`lb_try_duration`](#lb_try_duration), they wait for an upstream to become available instead, and check again every [`lb_try_interval`](#lb_try_interval).
+
+  This doesn't depend on `fail_duration`. The limit is approximate, because requests that arrive at the same moment may exceed it slightly.
 
 
 ## Events
