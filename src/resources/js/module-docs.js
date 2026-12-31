@@ -16,7 +16,7 @@ if (window.location.pathname == moduleDocsPathPrefix.slice(0, -1)
 					$_('.module-name').innerText = `Module ${moduleID}`;
 					modules.forEach((module) => {
 						$tpl = $_('#module-template').cloneNode(true);
-						$tpl.id = stripScheme(module.repo);
+						$tpl.id = moduleSource(module);
 						if (modules.length > 1) {
 							$_('article', $tpl).style.display = 'none';
 						}
@@ -33,8 +33,10 @@ if (window.location.pathname == moduleDocsPathPrefix.slice(0, -1)
 					// if a specific repo's module is wanted, expand and scroll to it
 					if (window.location.hash.length > 1) {
 						var container = document.getElementById(window.location.hash.slice(1));
-						$_('.module-repo-selector', container).click();
-						container.scrollIntoView();
+						if (container) {
+							$_('.module-repo-selector', container).click();
+							container.scrollIntoView();
+						}
 					}
 				});
 			});
@@ -86,18 +88,18 @@ if (window.location.pathname == moduleDocsPathPrefix.slice(0, -1)
 
 							let modLink = moduleDocsPathPrefix + modID;
 							if (infos.length > 1) {
-								modLink += "#"+stripScheme(info.repo);
+								modLink += "#"+moduleSource(info);
 							}
 							
 							let standard = isStandard(info.package);
 							let $tr = document.createElement('tr');
 							$tr.innerHTML += `<td>${(standard ? standardFlag : nonStandardFlag)}</td>`;
-							let $tdLink = `<td><a href="${modLink}" class="module-link">${modID}</a>`;
+							let $tdLink = `<td><a href="${escapeHTML(modLink)}" class="module-link">${escapeHTML(modID)}</a>`;
 							if (infos.length > 1) {
-								$tdLink += `<div class="module-repo-differentiator">(${stripScheme(info.repo)})</div>`;
+								$tdLink += `<div class="module-repo-differentiator">(${escapeHTML(moduleSource(info))})</div>`;
 							}
 							$tr.innerHTML += $tdLink+"</td>";
-							$tr.innerHTML += `<td>${shortDoc}</td>`;
+							$tr.innerHTML += `<td>${escapeHTML(shortDoc)}</td>`;
 							$table.append($tr);
 						});
 					}
