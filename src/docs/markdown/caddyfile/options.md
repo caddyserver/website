@@ -947,6 +947,14 @@ The [`http_redirect`](/docs/json/apps/http/servers/listener_wrappers/http_redire
 }
 ```
 
+By default, the redirect has status `308`, which browsers may remember permanently. To use another status, set `status_code` to `301`, `302`, `303`, `307` or `308`:
+
+```caddy-d
+http_redirect {
+	status_code 307
+}
+```
+
 ###### `proxy_protocol`
 
 The [`proxy_protocol`](/docs/json/apps/http/servers/listener_wrappers/proxy_protocol/) listener wrapper (prior to v2.7.0 it was only available via a plugin) enables [PROXY protocol](https://github.com/haproxy/haproxy/blob/master/doc/proxy-protocol.txt) parsing (popularized by HAProxy). This must be used _before_ the `tls` listener wrapper since it parses plaintext data at the start of the connection:
