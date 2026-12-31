@@ -426,7 +426,11 @@ Most commonly, the fields to filter would be:
 }
 ```
 
-The IPv4 mask must be between `0` and `32`, and the IPv6 mask between `0` and `128`. Other values are a configuration error.
+- **ipv4** is the number of bits to retain from IPv4 addresses, between `0` and `32`. Default: `16`
+
+- **ipv6** is the number of bits to retain from IPv6 addresses, between `0` and `128`. Default: `32`
+
+With `0`, the whole address is masked, and `0.0.0.0` or `::` is logged.
 
 
 ##### query
