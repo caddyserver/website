@@ -10,7 +10,7 @@ Normally, the listener binds to the empty (wildcard) interface. However, you may
 
 Note that binding sites inconsistently may result in unintended consequences. For example, if two sites on the same port resolve to `127.0.0.1` and only one of those sites is configured with `bind 127.0.0.1`, then only one site will be accessible since the other will bind to the port without a specific host; the OS will choose the more specific matching socket. (Virtual hosts are not shared across different listeners.)
 
-`bind` accepts [network addresses](/docs/conventions#network-addresses), but may not include a port.
+`bind` accepts [network addresses](/docs/conventions#network-addresses), but may not include a port. Note that `0.0.0.0` and `[::]` both accept IPv4 _and_ IPv6 connections, unless you specify the network, such as `tcp4/0.0.0.0` or `tcp6/[::]`.
 
 
 ## Syntax
@@ -37,6 +37,14 @@ To include IPv6:
 ```caddy
 example.com {
 	bind 127.0.0.1 [::1]
+}
+```
+
+To accept only IPv4 connections, on all interfaces:
+
+```caddy
+example.com {
+	bind tcp4/0.0.0.0
 }
 ```
 
