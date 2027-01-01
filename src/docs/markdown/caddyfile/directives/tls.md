@@ -90,6 +90,8 @@ Keep in mind that Let's Encrypt may send you emails about your certificate neari
 
 - **curves** <span id="curves"/> specifies the list of EC groups to support. It is recommended to not change the defaults. Supported values are:
 	- `x25519mlkem768` (PQC)
+	- `secp256r1mlkem768` (PQC)
+	- `secp384r1mlkem1024` (PQC)
 	- `x25519`
 	- `secp256r1`
 	- `secp384r1`
