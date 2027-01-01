@@ -36,6 +36,7 @@ ready(function() {
 	- [Wildcard matchers](#wildcard-matchers)
 	- [Path matchers](#path-matchers)
 	- [Named matchers](#named-matchers)
+	- [Matcher order](#matcher-order)
 - [Standard matchers](#standard-matchers)
 	- [client_ip](#client-ip)
 	- [expression](#expression)
@@ -184,7 +185,32 @@ Multiple matchers of the same type may be merged (e.g. multiple [`path`](#path) 
 For more complex boolean matching logic, it's recommended to the [`expression` matcher](#expression) to write a CEL expression, which supports **and** `&&`, **or** `||`, and **parentheses** `( )`.
 
 
+### Matcher order
 
+The order in which the matchers of a set are written doesn't matter. They are always evaluated in this order, until one of them doesn't match:
+
+1. [`header_regexp`](#header-regexp), [`path_regexp`](#path-regexp), [`url_pattern`](#url-pattern), then [`vars_regexp`](#vars-regexp)
+2. All other matchers, alphabetically
+3. [`not`](#not)
+4. [`expression`](#expression)
+5. [`file`](#file)
+
+So the placeholders of a regexp matcher can be used by other matchers in the same set. For example, this matches requests to `/icons/<name>` if `/<name>.svg` exists:
+
+```caddy-d
+@icon {
+	path_regexp icon ^/icons/(.*)$
+	file /{re.icon.1}.svg
+}
+```
+
+But the `{file_match.*}` placeholders can't be used by other matchers in the same set, because `file` is evaluated last.
+
+If you need a different order, use an [`expression` matcher](#expression) instead. Its conditions are evaluated from left to right, and the placeholders set by one condition can be used in the next ones:
+
+```caddy-d
+@directory `file({path}) && {file_match.type} == "directory"`
+```
 
 
 ## Standard matchers
