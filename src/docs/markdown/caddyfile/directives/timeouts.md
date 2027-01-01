@@ -21,11 +21,11 @@ timeouts [<matcher>] {
 }
 ```
 
-- **read_timeout** is a [duration value](/docs/conventions#durations) that sets how long a read from the request body may stall before the connection is aborted. The deadline is reset after every successful read. If omitted, the server-wide `read_body_idle` timeout applies.
+- **read_timeout** is a [duration value](/docs/conventions#durations) that sets how long a read from the request body may stall before the connection is aborted. The deadline is reset after every successful read. If omitted, the server-wide `read_body_idle` timeout applies. A negative value, such as `-1s`, turns it off.
 
   The optional **&lt;min_rate&gt;** is a number of bytes per second that the client must sustain, averaged from the start of reading the request body. With it, the client is allowed the `read_timeout` duration plus the time it would take to send the bytes received so far at `min_rate`, which also stops clients that send just enough data to never stall.
 
-- **write_timeout** is a [duration value](/docs/conventions#durations) that sets how long a write to the client may stall before the connection is aborted. The deadline is reset before every write. If omitted, the server-wide `write_idle` timeout applies.
+- **write_timeout** is a [duration value](/docs/conventions#durations) that sets how long a write to the client may stall before the connection is aborted. The deadline is reset before every write. If omitted, the server-wide `write_idle` timeout applies. A negative value, such as `-1s`, turns it off.
 
   The optional **&lt;min_rate&gt;** works like the one for `read_timeout`, but for writes to the client. Because the rate is averaged from the start of the response, pauses between writes count against it, so avoid it for long-lived streaming responses such as server-sent events.
 
@@ -58,6 +58,18 @@ example.com {
 	timeouts /files/* {
 		write_timeout   30s
 		max_write_chunk 16KiB
+	}
+	root * /srv
+	file_server
+}
+```
+
+Allow clients to stop reading videos for any length of time, for example because the browser has buffered enough:
+
+```caddy
+example.com {
+	timeouts /videos/* {
+		write_timeout -1s
 	}
 	root * /srv
 	file_server
