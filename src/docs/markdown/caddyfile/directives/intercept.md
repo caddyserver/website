@@ -50,7 +50,7 @@ ready(function() {
 
 A generalized abstraction of the [response interception](reverse_proxy#intercepting-responses) feature from the [`reverse_proxy` directive](reverse_proxy). This may be used with any handler that produces responses, including those from plugins like [FrankenPHP](https://frankenphp.dev/)'s `php_server`.
 
-This directive allows you to [match responses](/docs/caddyfile/response-matchers), and the first matching `handle_response` route or `replace_status` will be invoked. When invoked, the original response body is held back, giving the opportunity to that route to write a different response body, with a new status code or with any necessary response header manipulations. If the route does _not_ write a new response body, then original response body is written instead.
+This directive allows you to [match responses](/docs/caddyfile/response-matchers), and the first matching `handle_response` route or `replace_status` will be invoked. When invoked, the original response body is held back, giving the opportunity to that route to write a different response body, with a new status code or with any necessary response header manipulations. If the route does _not_ write a response, then the original response is written instead, including any changes the route made to the headers.
 
 
 ## Syntax
@@ -82,6 +82,14 @@ Within `handle_response` routes, the following placeholders are available to pul
 
 - `{resp.header.*}` The headers from the original response.
 
+If the route writes a response, the headers which describe the original body, such as `Content-Length`, `Content-Encoding` and `ETag`, are removed unless the route set them. All other headers are kept, including `Content-Type`, unless the route changes them. A response without a body also replaces the original one, so for example `respond 403` sends an empty body.
+
+Like in [`reverse_proxy`](reverse_proxy#intercepting-responses), two additional directives are available in `handle_response` routes:
+
+- **copy_response** <span id="copy_response"/> writes the original response, optionally with a different status code, for example `copy_response 403`.
+
+- **copy_response_headers** <span id="copy_response_headers"/> keeps the original headers even if the route writes a new body, optionally limited with `include` or `exclude`. This is only needed for the headers which would be removed. `Content-Length` is never copied.
+
 
 ## Examples
 
@@ -102,5 +110,20 @@ localhost {
 	}
 
 	php_server
+}
+```
+
+Replace the body of error responses, but keep the original status code:
+
+```caddy
+example.com {
+	intercept {
+		@error status 5xx
+		handle_response @error {
+			respond "Something went wrong" {resp.status_code}
+		}
+	}
+
+	reverse_proxy localhost:8080
 }
 ```
