@@ -44,6 +44,8 @@ The address part may be any of these forms:
 
 The host may be any hostname, resolvable domain name, or IP address.
 
+When listening, an empty host, `0.0.0.0` and `[::]` all mean every interface, with both IPv4 and IPv6. To use only one of them, specify the network, like `tcp4/0.0.0.0:8080` or `tcp6/[::]:8080`.
+
 In the case of IPv6 addresses, the address must be enclosed in square brackets `[]`. The zone identifier (starting with `%`) is optional (often used for link-local addresses).
 
 The port may be a single value (`:8080`) or an inclusive range (`:8080-8085`). A port range will be multiplied into singular addresses. Not all config fields accept port ranges. The special port `:0` means any available port.
