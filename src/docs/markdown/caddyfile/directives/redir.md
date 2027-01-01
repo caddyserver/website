@@ -17,6 +17,8 @@ redir [<matcher>] <to> [<code>]
 
 - **&lt;to&gt;** is the target location. Becomes the response's [`Location` header <img src="/old/resources/images/external-link.svg" class="external-link">](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Location).
 
+  If the target is a path, a [matcher](/docs/caddyfile/matchers#syntax) is required, because a path as the first argument is a matcher. Use `*` to match all requests, for example `redir * /new` inside of a [`handle`](handle) block.
+
 - **&lt;code&gt;** is the HTTP status code to use for the redirect. Can be:
 
 	- A positive integer in the `3xx` range, or `401`
