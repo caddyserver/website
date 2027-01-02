@@ -365,9 +365,20 @@ function makeSubmoduleList(module, path, value) {
 		});
 		for (var j = 0; j < module.namespaces[value.module_namespace].length; j++) {
 			var submod = module.namespaces[value.module_namespace][j];
-			var href = canTraverse(module) ? pathJoin(window.location.pathname, path+"/"+submod.name) : moduleDocsPath(value.module_namespace, submod.name);
-			var submodLink = `<a href="${escapeHTML(href)}">${escapeHTML(submod.name)}</a>`;
-			if (!isStandard(submod.package)) {
+			var submodLink;
+			if (isStandard(submod.package)) {
+				var href = canTraverse(module) ? pathJoin(window.location.pathname, path+"/"+submod.name) : moduleDocsPath(value.module_namespace, submod.name);
+				submodLink = `<a href="${escapeHTML(href)}">${escapeHTML(submod.name)}</a>`;
+			} else {
+				// Non-standard modules come from external plugins that are not built
+				// into the official Caddy distribution; their documentation is not
+				// generated on this site. If such a module shares a name with a
+				// standard one (e.g. caddy.listeners.proxy_protocol is registered by
+				// both the standard module and the mastercactapus/caddy2-proxyprotocol
+				// plugin), a link here would resolve to the standard module's page,
+				// which is misleading. Show the name as static text with the package
+				// path in a tooltip; the "Non-standard" flag below still marks it.
+				submodLink = `<span title="${escapeHTML(submod.package)}">${escapeHTML(submod.name)}</span>`;
 				submodLink += ' '+nonStandardFlag;
 			}
 			submodList += '<li>'+submodLink+'</li>';
