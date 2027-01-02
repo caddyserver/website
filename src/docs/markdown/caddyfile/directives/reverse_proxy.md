@@ -651,7 +651,7 @@ transport http {
 
 - **tls_trust_pool** <span id="tls_trust_pool"/> configures the source of trusted certificate authorities similar to the [`trust_pool` sub-directive](/docs/caddyfile/directives/tls#trust_pool) described on the `tls` directive documentation. The list of trust pool sources available in standard Caddy installation is available [here](/docs/caddyfile/directives/tls#trust-pool-providers).
 
-- **tls_server_name** <span id="tls_server_name"/> sets the server name used when verifying the certificate received in the TLS handshake. By default, this will use the upstream address' host part. [Placeholders](/docs/caddyfile/concepts#placeholders) are replaced for each request. Then, requests only share a connection if their server name is the same, and limits per host, such as [`max_conns_per_host`](#max_conns_per_host), count for each server name.
+- **tls_server_name** <span id="tls_server_name"/> sets the server name used when verifying the certificate received in the TLS handshake. By default, this will use the upstream address' host part. [Placeholders](/docs/caddyfile/concepts#placeholders) are replaced for each request. Then, requests only share a connection if their server name is the same, and limits per host, such as [`max_conns_per_host`](#max_conns_per_host), count for each server name. If the upstream accepts the same server name for all requests, use a fixed one, so that they can share connections.
 
   You only need to override this if your upstream address does not match the certificate the upstream is likely to use. For example if the upstream address is an IP address, then you would need to configure this to the hostname being served by the upstream server.
 
