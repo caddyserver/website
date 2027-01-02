@@ -130,6 +130,12 @@ Possible options are (click on each option to jump to its documentation):
 	ocsp_interval  <duration>
 	ocsp_stapling off
 	renewal_window_ratio <ratio>
+	session_tickets off
+	session_tickets {
+		key_source        <module> ...
+		rotation_interval <duration>
+		max_keys          <number>
+	}
 	preferred_chains [smallest] {
 		root_common_name <common_names...>
 		any_common_name  <common_names...>
@@ -801,6 +807,44 @@ Keep in mind that this is a suggestion, since ACME issuers may implement the [AR
 ```caddy
 {
 	renewal_window_ratio 0.1
+}
+```
+
+
+##### `session_tickets`
+Configures TLS session tickets, which let returning clients resume a session instead of doing a full TLS handshake. If a server can't read a ticket, the client does a full handshake, so connections always work.
+
+Most servers don't need this option. Without it, the keys that encrypt the tickets are replaced every 24 hours, and a ticket can be used for up to 7 days, until the config is reloaded.
+
+- `off` disables session tickets. This is the strictest setting, at the cost of more full handshakes.
+
+- **key_source** is where the keys come from:
+	- `standard` generates them in memory. This is the default. The keys are kept when the config is reloaded, but not when Caddy restarts.
+	- `distributed` shares them through the [storage](#storage), so that all servers of a cluster accept each other's tickets. To keep the keys in another [storage module](/docs/json/storage/) than the certificates, add a block with `storage <module> ...`. Anyone who can read the storage can read the keys.
+
+- **rotation_interval** is a [duration value](/docs/conventions#durations) that sets how often there is a new key. Default: `12h`.
+
+- **max_keys** is how many keys are kept, including the current one. Default: `4`.
+
+A ticket can be used for at most `rotation_interval` × `max_keys`, so 48 hours by default. Use the same values on all servers of a cluster.
+
+For example, to share the keys in a cluster, and to accept tickets for at most 24 hours:
+
+```caddy
+{
+	session_tickets {
+		key_source distributed
+		rotation_interval 6h
+		max_keys 4
+	}
+}
+```
+
+To disable session tickets:
+
+```caddy
+{
+	session_tickets off
 }
 ```
 
