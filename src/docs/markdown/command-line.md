@@ -422,6 +422,7 @@ Pipe in a maintenance page:
 <pre><code class="cmd bash">caddy reverse-proxy
 	[-f, --from &lt;addr&gt;]
 	(-t, --to &lt;addr&gt;)
+	[--transport http|fastcgi]
 	[-H, --header-up "&lt;Field&gt;: &lt;value&gt;"]
 	[-d, --header-down "&lt;Field&gt;: &lt;value&gt;"]
 	[-c, --change-host-header]
@@ -445,6 +446,8 @@ If serving HTTPS:
   - `--internal-certs` can be used to force issuance certs using the internal CA instead of attempting to issue a public certificate.
 
 For proxying:
+  - `--transport` sets the protocol for the upstream, either `http` (the default) or `fastcgi`. Use `fastcgi` for applications with a built-in FastCGI server, such as those using Go's [`net/http/fcgi`](https://pkg.go.dev/net/http/fcgi) or a similar library for another language. They get all requests, like an HTTP server would. To run PHP scripts with PHP-FPM, use the [`php_fastcgi` directive](/docs/caddyfile/directives/php_fastcgi) in a Caddyfile instead.
+
   - `--header-up` can be used to set a request header to send to the upstream.
   
   - `--header-down` can be used to set a response header to send back to the client.
