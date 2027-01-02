@@ -313,6 +313,34 @@ What this does:
 - Bind mounts the `site` directory to serve your site's static files from `/srv`.
 - Named volumes for `/data` and `/config` to [persist important information](/docs/conventions#file-locations).
 
+<aside class="tip">
+
+Docker Compose prefixes the names of implicit volumes with the project name, which defaults to the directory containing `compose.yml`. So in the example above, the actual volume Docker creates is named something like `myproject_caddy_data`, not `caddy_data`. If you rename or move the directory (or run the stack with a different `-p` / `COMPOSE_PROJECT_NAME`), Compose will create a new empty volume, and Caddy will re-issue certificates from scratch — the previous certificates, private keys, and OCSP staples in `/data` are still in the old volume but will no longer be used.
+
+To keep the same `/data` across directory renames, either pin the volume name explicitly:
+
+```yaml
+volumes:
+  caddy_data:
+    name: caddy_data
+  caddy_config:
+    name: caddy_config
+```
+
+or declare the volumes as [external](https://docs.docker.com/reference/compose-file/volumes/#external) so Compose never creates or deletes them:
+
+```yaml
+volumes:
+  caddy_data:
+    external: true
+  caddy_config:
+    external: true
+```
+
+With `external: true`, you create the volume once with `docker volume create caddy_data` (and `caddy_config`) before bringing the stack up.
+
+</aside>
+
 Then, create a file named `Caddyfile` as the only file in the `conf` directory, and write your [Caddyfile](/docs/caddyfile/concepts) config.
 
 If you have static files to serve, you may place them in a `site/` directory beside the configs, then set the [`root`](/docs/caddyfile/directives/root) using `root /srv`. If you don't, then you may remove the `/srv` volume mount.
