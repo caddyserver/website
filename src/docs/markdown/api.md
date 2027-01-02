@@ -59,6 +59,9 @@ To get started with the API, try our [API tutorial](/docs/api-tutorial) or, if y
 - **[GET /reverse_proxy/upstreams](#get-reverse-proxyupstreams)**
   Returns the current status of the configured proxy upstreams
 
+- **[GET /version](#get-version)**
+  Returns the version and the plugins
+
 
 ## POST /load
 
@@ -354,3 +357,33 @@ Each entry in the JSON array is a configured [upstream](/docs/json/apps/http/ser
 - **fails** the current number of failed requests remembered, as configured by passive health checks.
 
 If your goal is to determine a backend's availability, you will need to cross-check relevant properties of the upstream against the handler configuration you are utilizing. For example, if you've enabled [passive health checks](/docs/json/apps/http/servers/routes/handle/reverse_proxy/health_checks/passive/) for your proxies, then you need to also take into consideration the `fails` and `num_requests` values to determine if an upstream is considered available: check that the `fails` amount is less than your configured maximum amount of failures for your proxy (i.e. [`max_fails`](/docs/json/apps/http/servers/routes/handle/reverse_proxy/health_checks/passive/max_fails/)), and that `num_requests` is less than or equal to your configured amount of maximum requests per upstream (i.e. [`unhealthy_request_count`](/docs/json/apps/http/servers/routes/handle/reverse_proxy/health_checks/passive/unhealthy_request_count/) for the whole proxy, or [`max_requests`](/docs/json/apps/http/servers/routes/handle/reverse_proxy/upstreams/max_requests/) for individual upstreams).
+
+
+## GET /version
+
+Returns the version of the running Caddy instance and its plugins as a JSON document.
+
+<pre><code class="cmd"><span class="bash">curl "http://localhost:2019/version" | jq</span>
+{
+	"version": "v2.12.0",
+	"version_full": "v2.12.0 h1:abc123...",
+	"go_version": "go1.27.5",
+	"os": "linux",
+	"arch": "amd64",
+	"plugins": [
+		{
+			"package": "github.com/caddy-dns/cloudflare",
+			"version": "v0.2.4",
+			"modules": ["dns.providers.cloudflare"]
+		}
+	]
+}</code></pre>
+
+- **version** is the short version of Caddy.
+- **version_full** is the full version, as printed by [`caddy version`](/docs/command-line#caddy-version). For builds from source, it includes the revision.
+- **go_version** is the version of Go that Caddy was built with.
+- **os** and **arch** are the platform that Caddy was built for.
+- **plugins** is a list of the packages with modules that don't come with Caddy. It is empty if there are none.
+  - **package** is the path of the plugin's package, as used to install it.
+  - **version** is its version. It is omitted if it isn't known.
+  - **modules** are the IDs of its modules.
