@@ -690,7 +690,12 @@ transport http {
 
 - **network_proxy** <span id="network_proxy"/> specifies the name of a network proxy module to use for requests to the upstream server. If not explicitly configured, Caddy respects proxy configured via environment variables as per the [Go stdlib](https://pkg.go.dev/golang.org/x/net/http/httpproxy#FromEnvironment), i.e. `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY`. When a value is provided for this parameter, requests will flow through the reverse proxy in the following order: Client (users) → `reverse_proxy` → `network_proxy` → upstream. Built-in modules are:
 	- `none`, which is used to ignore the environment settings of `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY`.
-	- `url <url>`, which is used to specify a single URL overriding the environment configuration.
+	- `url <url>`, which is used to specify a single URL overriding the environment configuration. Its scheme is the kind of proxy:
+		- `http://` for an HTTP proxy, like Squid. Connections to HTTPS upstreams are tunneled through it, using the `CONNECT` method.
+		- `https://` for an HTTP proxy which is itself reached over TLS.
+		- `socks5://` for a SOCKS5 proxy, like the ones of `ssh -D` or Tor.
+
+	  The URL may have a username and password, like `socks5://user:password@proxy.example.com:1080`. [Placeholders](/docs/caddyfile/concepts#placeholders) are supported, for example `{env.PROXY_URL}`. The same kinds of proxies can be used in the environment variables.
 
 ### The `fastcgi` transport
 
@@ -906,6 +911,19 @@ example.com {
 			root /path/to/error/pages
 			rewrite /{rp.status_code}.html
 			file_server
+		}
+	}
+}
+```
+
+
+Reach the upstream through a SOCKS5 proxy, using [`network_proxy`](#network_proxy):
+
+```caddy
+example.com {
+	reverse_proxy https://internal.example.net {
+		transport http {
+			network_proxy url socks5://127.0.0.1:1080
 		}
 	}
 }
